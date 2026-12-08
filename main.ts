@@ -5,7 +5,7 @@
 // stands in for MAKEFUN_OUTPUT_DIR). On a DossierError it prints the error
 // and exits 1.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -21,12 +21,28 @@ const CAPS = {
   game_path_max_bytes: 1000,
 };
 
+// Copies one directory tree, skipping every file and directory whose name
+// starts with a dot (e.g. screenshots/.gitkeep, .DS_Store). The grader
+// rejects output paths starting with a dot, so a blind recursive copy of a
+// directory that holds a dotfile fails the run. Everything else is copied
+// exactly: same bytes, same structure.
+function copyTreeSkipDotfiles(from: string, to: string): void {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const src = join(from, entry.name);
+    const dst = join(to, entry.name);
+    if (entry.isDirectory()) copyTreeSkipDotfiles(src, dst);
+    else if (entry.isFile()) copyFileSync(src, dst);
+  }
+}
+
 function copyTree(name: string): void {
   const from = join(REPO_DIR, name);
   const to = join(OUT_DIR, name);
   if (!existsSync(from)) throw new Error(`${name}/: no such directory beside main.ts`);
   rmSync(to, { recursive: true, force: true });
-  cpSync(from, to, { recursive: true });
+  copyTreeSkipDotfiles(from, to);
 }
 
 function main(): void {
