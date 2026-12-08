@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komodo vs Garuda — 5-a-side Soccer</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0c1410;
+    min-height: 100%;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #wrap {
+    width: min(1280px, 100vw);
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #17351d;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    cursor: crosshair;
+  }
+  #note {
+    color: #9fb3a6;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="note">Komodo FC vs Garuda FC &mdash; 5-a-side soccer. WASD move, SHIFT sprint, SPACE shoot, CLICK pass.</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
